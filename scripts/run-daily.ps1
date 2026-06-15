@@ -24,3 +24,20 @@ $null | & $claude -p $prompt `
   --add-dir $proj *>> $log
 
 "===== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') 수집 종료 (exit $LASTEXITCODE) =====" | Out-File -FilePath $log -Append -Encoding utf8
+
+# ---- GitHub Pages 자동 반영 (수집 결과를 커밋·푸시) ----
+$git = "C:\Program Files\Git\cmd\git.exe"
+"----- $(Get-Date -Format 'HH:mm:ss') GitHub 반영 시작 -----" | Out-File -FilePath $log -Append -Encoding utf8
+try {
+  & $git add data/ *>> $log
+  $changes = & $git status --porcelain data/
+  if ($changes) {
+    & $git commit -m "데일리 뉴스클리핑 자동 갱신 $(Get-Date -Format 'yyyy-MM-dd')" *>> $log
+    & $git push origin main *>> $log
+    "----- GitHub push 완료 (사이트 자동 갱신) -----" | Out-File -FilePath $log -Append -Encoding utf8
+  } else {
+    "----- data 변경 없음, push 생략 -----" | Out-File -FilePath $log -Append -Encoding utf8
+  }
+} catch {
+  "----- git 반영 오류: $($_.Exception.Message) -----" | Out-File -FilePath $log -Append -Encoding utf8
+}

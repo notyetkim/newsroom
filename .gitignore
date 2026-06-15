@@ -1,0 +1,8 @@
+# 로그·임시 파일
+*.log
+*.log.out
+cloudflared.log*
+scripts/clip-log.txt
+
+# 배포 묶음
+newsroom-deploy.zip
